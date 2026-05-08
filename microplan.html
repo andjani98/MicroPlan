@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroPlan — Wizard RPP</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0E1A;
+  --surface: #111827;
+  --surface2: #1C2333;
+  --border: #2A3349;
+  --accent: #4F8EF7;
+  --accent2: #38E2A4;
+  --accent3: #F7A84F;
+  --accent4: #E26B8E;
+  --text: #F0F4FF;
+  --text2: #8A96B0;
+  --text3: #4A5568;
+  --r: 12px;
+  --r2: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+body::before { content:''; position:fixed; inset:0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+.app { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:24px 20px 80px; }
+.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; }
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; letter-spacing:-0.02em; }
+.logo-text span { color:var(--accent2); }
+.badge { background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:4px 12px; font-size:12px; color:var(--text2); }
+.progress-bar { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px 20px; margin-bottom:28px; }
+.progress-steps { display:flex; align-items:center; gap:0; margin-bottom:12px; overflow-x:auto; }
+.step-item { display:flex; align-items:center; flex:1; min-width:0; }
+.step-dot { width:28px; height:28px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; flex-shrink:0; transition:all .3s; cursor:pointer; }
+.step-dot.done { background:var(--accent2); border-color:var(--accent2); color:#0A0E1A; }
+.step-dot.active { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 0 0 4px rgba(79,142,247,.2); }
+.step-dot.pending { color:var(--text3); }
+.step-line { flex:1; height:2px; background:var(--border); margin:0 4px; transition:all .3s; }
+.step-line.done { background:var(--accent2); }
+.progress-info { display:flex; justify-content:space-between; align-items:center; }
+.progress-label { font-size:13px; color:var(--text2); }
+.progress-track { width:160px; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; transition:width .5s ease; }
+.timer-bar { display:flex; align-items:center; justify-content:space-between; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r2); padding:10px 16px; margin-bottom:24px; }
+.timer-left { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text2); }
+.timer-dot { width:8px; height:8px; border-radius:50%; background:var(--accent2); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.timer-time { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--accent2); }
+.timer-label { font-size:12px; color:var(--text3); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:24px; margin-bottom:20px; animation:fadeUp .4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.card-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
+.card-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; line-height:1.3; }
+.card-title span { color:var(--accent); }
+.card-badge { background:rgba(79,142,247,.15); border:1px solid rgba(79,142,247,.3); border-radius:6px; padding:3px 10px; font-size:11px; color:var(--accent); white-space:nowrap; margin-left:12px; }
+.scaffold { background:rgba(56,226,164,.08); border:1px solid rgba(56,226,164,.2); border-radius:var(--r2); padding:12px 14px; margin-bottom:20px; display:flex; gap:10px; }
+.scaffold-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+.scaffold-text { font-size:13px; color:rgba(56,226,164,.9); line-height:1.5; }
+.scaffold-text strong { color:var(--accent2); }
+.field { margin-bottom:16px; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.field-row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px; }
+label { display:block; font-size:12px; font-weight:500; color:var(--text2); margin-bottom:6px; letter-spacing:.03em; text-transform:uppercase; }
+input, select, textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r2); padding:10px 14px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:border-color .2s; resize:vertical; }
+input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+select option { background:var(--surface2); }
+textarea { min-height:80px; }
+.input-hint { font-size:11px; color:var(--text3); margin-top:4px; }
+.kko-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.kko-tag { padding:6px 12px; border-radius:6px; font-size:12px; border:1px solid var(--border); color:var(--text2); cursor:pointer; transition:all .2s; }
+.kko-tag:hover { border-color:var(--accent); color:var(--accent); }
+.kko-tag.selected { background:rgba(79,142,247,.15); border-color:var(--accent); color:var(--accent); }
+.kko-level { font-size:11px; color:var(--text3); margin-bottom:6px; margin-top:8px; }
+.steps-content { display:none; }
+.steps-content.active { display:block; }
+.alur-row { display:flex; gap:8px; margin-bottom:12px; align-items:stretch; flex-wrap:wrap; }
+.alur-item { flex:1; min-width:100px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r2); padding:12px; text-align:center; }
+.alur-time { font-size:11px; color:var(--accent3); font-weight:600; margin-bottom:4px; }
+.alur-name { font-size:12px; color:var(--text); font-weight:500; }
+.alur-desc { font-size:11px; color:var(--text3); margin-top:3px; }
+.alur-arrow { display:flex; align-items:center; color:var(--text3); font-size:16px; }
+.preview-block { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r2); padding:14px 16px; margin-bottom:10px; }
+.preview-label { font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+.preview-val { font-size:14px; color:var(--text); line-height:1.6; white-space:pre-wrap; }
+.preview-val.empty { color:var(--text3); font-style:italic; }
+.btn-row { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; flex-wrap:wrap; }
+.btn { padding:10px 24px; border-radius:var(--r2); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; border:none; transition:all .2s; }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
+.btn-ghost:hover { border-color:var(--text2); color:var(--text); }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { background:#6BA3F8; transform:translateY(-1px); box-shadow:0 4px 16px rgba(79,142,247,.3); }
+.btn-export { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#0A0E1A; font-weight:600; }
+.btn-export:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(56,226,164,.3); }
+.checklist { display:flex; flex-direction:column; gap:8px; }
+.check-item { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r2); cursor:pointer; transition:all .2s; }
+.check-item:hover { border-color:var(--accent2); }
+.check-item.checked { border-color:var(--accent2); background:rgba(56,226,164,.06); }
+.check-box { width:18px; height:18px; border:2px solid var(--border); border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .2s; font-size:12px; }
+.check-item.checked .check-box { background:var(--accent2); border-color:var(--accent2); color:#0A0E1A; }
+.check-label { font-size:13px; color:var(--text2); }
+.check-item.checked .check-label { color:var(--text); }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--accent2); color:#0A0E1A; font-weight:600; font-size:14px; padding:12px 24px; border-radius:30px; z-index:999; transition:transform .4s ease; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+@media(max-width:600px) {
+  .field-row, .field-row3 { grid-template-columns:1fr; }
+  .alur-arrow { display:none; }
+  .header { flex-direction:column; align-items:flex-start; gap:8px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📐</div>
+      <div class="logo-text">Micro<span>Plan</span></div>
+    </div>
+    <div class="badge">Learning Flow Optimization · Perencanaan Pembelajaran</div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-steps" id="progressSteps"></div>
+    <div class="progress-info">
+      <div class="progress-label" id="progressLabel">Langkah 1 dari 6</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:16%"></div></div>
+        <span style="font-size:12px;color:var(--text2)" id="progressPct">16%</span>
+      </div>
+    </div>
+  </div>
+  <div class="timer-bar">
+    <div class="timer-left">
+      <div class="timer-dot"></div>
+      <span>Time-Bound Session</span>
+    </div>
+    <div style="text-align:center">
+      <div class="timer-time" id="timerDisplay">150:00</div>
+      <div class="timer-label">menit tersisa</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;" onclick="toggleTimer()" id="timerBtn">▶ Mulai</button>
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;" onclick="resetTimer()">↺ Reset</button>
+    </div>
+  </div>
+  <div id="stepContents"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const STEPS=[{id:'identitas',label:'Identitas',icon:'📋'},{id:'tujuan',label:'Tujuan',icon:'🎯'},{id:'materi',label:'Materi',icon:'📚'},{id:'alur',label:'Alur',icon:'⚡'},{id:'penilaian',label:'Penilaian',icon:'✅'},{id:'preview',label:'Preview',icon:'👁'}];
+let currentStep=0,timerSeconds=150*60,timerRunning=false,timerInterval=null,data={};
+function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timerBtn').textContent='▶ Lanjut';}else{timerRunning=true;document.getElementById('timerBtn').textContent='⏸ Pause';timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimerDisplay();}else{clearInterval(timerInterval);showToast('⏰ Waktu 150 menit habis!');}},1000);}}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSeconds=150*60;updateTimerDisplay();document.getElementById('timerBtn').textContent='▶ Mulai';}
+function updateTimerDisplay(){const m=Math.floor(timerSeconds/60),s=timerSeconds%60,el=document.getElementById('timerDisplay');el.textContent=`${String(m).padStart(3,'0')}:${String(s).padStart(2,'0')}`;const pct=timerSeconds/(150*60);el.style.color=pct>0.5?'var(--accent2)':pct>0.2?'var(--accent3)':'var(--accent4)';}
+function renderProgress(){const el=document.getElementById('progressSteps');el.innerHTML=STEPS.map((s,i)=>`<div class="step-item"><div class="step-dot ${i<currentStep?'done':i===currentStep?'active':'pending'}" onclick="if(${i}<${currentStep})goTo(${i})">${i<currentStep?'✓':i+1}</div>${i<STEPS.length-1?`<div class="step-line ${i<currentStep?'done':''}"></div>`:''}</div>`).join('');const pct=Math.round((currentStep+1)/STEPS.length*100);document.getElementById('progressFill').style.width=pct+'%';document.getElementById('progressPct').textContent=pct+'%';document.getElementById('progressLabel').textContent=`${STEPS[currentStep].icon} ${STEPS[currentStep].label} — Langkah ${currentStep+1} dari ${STEPS.length}`;}
+const kkoGroups=[{level:'C1 — Mengingat',words:['Menyebutkan','Mendefinisikan','Menjelaskan','Mengidentifikasi']},{level:'C2 — Memahami',words:['Membedakan','Mencontohkan','Merangkum','Mengklasifikasi']},{level:'C3 — Menerapkan',words:['Menggunakan','Mendemonstrasikan','Melaksanakan','Menghitung']},{level:'C4 — Menganalisis',words:['Menganalisis','Membandingkan','Membedakan','Menguraikan']},{level:'C5 — Mengevaluasi',words:['Menilai','Mengkritisi','Memutuskan','Memvalidasi']},{level:'C6 — Mencipta',words:['Merancang','Mengembangkan','Membuat','Menyusun']}];
+const checkItems=['Tujuan pembelajaran sesuai CPL yang ditetapkan','Tujuan pembelajaran sesuai CPMK yang ditetapkan','Materi mendukung ketercapaian tujuan','Alur pembelajaran berbasis scaffolding (modeling→guided→mandiri)','Alokasi waktu 150 menit terpenuhi (time-bound)','Penilaian sesuai dengan KKO yang dipilih','Media pembelajaran relevan dengan materi','Pendekatan microlearning diterapkan (materi terbagi per chunk)'];
+const stepsHTML={
+identitas:()=>`<div class="card"><div class="card-header"><div class="card-title"><span>01</span> Identitas RPP</div><div class="card-badge">Microlearning Unit 1</div></div><div class="scaffold"><div class="scaffold-icon">🔖</div><div class="scaffold-text"><strong>Scaffolding:</strong> Identitas adalah fondasi RPP. Isi dengan lengkap — ini yang menentukan konteks seluruh perencanaan pembelajaran kamu.</div></div><div class="field-row"><div><label>Nama Sekolah / Instansi</label><input id="sekolah" placeholder="Universitas / Sekolah..." value="${data.sekolah||''}"></div><div><label>Mata Pelajaran / Mata Kuliah</label><input id="mapel" placeholder="Perencanaan Pembelajaran" value="${data.mapel||'Perencanaan Pembelajaran'}"></div></div><div class="field-row3"><div><label>Kelas / Semester</label><input id="kelas" placeholder="Kelas A & B / Sem. Genap" value="${data.kelas||''}"></div><div><label>Alokasi Waktu</label><input id="waktu" placeholder="150 menit (3x50)" value="${data.waktu||'150 menit (3×50 menit)'}"></div><div><label>Pertemuan ke-</label><input id="pertemuan" type="number" min="1" max="13" placeholder="1" value="${data.pertemuan||''}"></div></div><div class="field-row"><div><label>Nama Dosen / Guru</label><input id="dosen" placeholder="Nama dosen..." value="${data.dosen||''}"></div><div><label>Tahun Pelajaran</label><input id="tahun" placeholder="2025/2026" value="${data.tahun||'2025/2026'}"></div></div><div class="field"><label>Materi Pokok</label><input id="materiPokok" placeholder="Topik utama pertemuan ini..." value="${data.materiPokok||''}"></div></div>`,
+tujuan:()=>`<div class="card"><div class="card-header"><div class="card-title"><span>02</span> Tujuan Pembelajaran</div><div class="card-badge">OBE · CPL · CPMK</div></div><div class="scaffold"><div class="scaffold-icon">🎯</div><div class="scaffold-text"><strong>Scaffolding:</strong> Gunakan format <strong>ABCD</strong> — Audience, Behavior, Condition, Degree. Pilih KKO yang sesuai level kognitif yang ditargetkan.</div></div><div class="field-row"><div><label>CPMK yang Dicapai</label><input id="cpmk" placeholder="CPMK 1 / CPMK 2..." value="${data.cpmk||''}"></div><div><label>CPL yang Didukung</label><input id="cpl" placeholder="CPL-1 / CPL-2..." value="${data.cpl||''}"></div></div><div class="field"><label>Tujuan Pembelajaran (Format ABCD)</label><textarea id="tujuan" placeholder="Setelah mengikuti pembelajaran, mahasiswa Pendidikan Bisnis Angkatan 2024 mampu [KKO] [materi] dengan [kondisi] secara [kriteria]...">${data.tujuan||''}</textarea><div class="input-hint">Contoh: Mahasiswa mampu merancang RPP berbasis microlearning dengan tepat sesuai format OBE</div></div><label style="margin-bottom:4px;display:block;">Pilih KKO (Kata Kerja Operasional)</label>${kkoGroups.map(g=>`<div class="kko-level">${g.level}</div><div class="kko-grid" style="margin-bottom:8px;">${g.words.map(w=>`<div class="kko-tag ${data.kko===w?'selected':''}" onclick="selectKKO(this,'${w}')">${w}</div>`).join('')}</div>`).join('')}</div>`,
+materi:()=>`<div class="card"><div class="card-header"><div class="card-title"><span>03</span> Materi Pembelajaran</div><div class="card-badge">Microlearning Chunks</div></div><div class="scaffold"><div class="scaffold-icon">📦</div><div class="scaffold-text"><strong>Microlearning:</strong> Pecah materi menjadi unit kecil yang fokus. Setiap chunk harus bisa dipahami dalam <strong>10–20 menit</strong>.</div></div><div class="field"><label>Materi Inti (Chunk 1 — Fondasi)</label><textarea id="materi1" placeholder="Konsep dasar yang harus dipahami mahasiswa di awal..." style="min-height:70px;">${data.materi1||''}</textarea></div><div class="field"><label>Materi Pengembangan (Chunk 2 — Elaborasi)</label><textarea id="materi2" placeholder="Pengembangan dari chunk 1, contoh kasus, aplikasi..." style="min-height:70px;">${data.materi2||''}</textarea></div><div class="field"><label>Materi Penerapan (Chunk 3 — Praktik)</label><textarea id="materi3" placeholder="Tugas/latihan yang harus dikerjakan mahasiswa..." style="min-height:70px;">${data.materi3||''}</textarea></div><div class="field"><label>Sumber Belajar</label><textarea id="sumber" placeholder="E-book, jurnal, artikel, link..." style="min-height:60px;">${data.sumber||''}</textarea></div><div class="field-row"><div><label>Media Pembelajaran</label><select id="media"><option ${data.media==='PPT & Web App MicroPlan'?'selected':''}>PPT & Web App MicroPlan</option><option ${data.media==='Video Microlearning'?'selected':''}>Video Microlearning</option><option ${data.media==='Lembar Kerja Digital'?'selected':''}>Lembar Kerja Digital</option><option ${data.media==='Diskusi Kelompok'?'selected':''}>Diskusi Kelompok</option></select></div><div><label>Metode Utama</label><select id="metode"><option ${data.metode==='Microlearning + Scaffolding'?'selected':''}>Microlearning + Scaffolding</option><option ${data.metode==='Project Based Learning'?'selected':''}>Project Based Learning</option><option ${data.metode==='Discovery Learning'?'selected':''}>Discovery Learning</option><option ${data.metode==='Game Based Learning'?'selected':''}>Game Based Learning</option></select></div></div></div>`,
+alur:()=>`<div class="card"><div class="card-header"><div class="card-title"><span>04</span> Alur Pembelajaran</div><div class="card-badge">Time-Bound 150 Menit</div></div><div class="scaffold"><div class="scaffold-icon">⚡</div><div class="scaffold-text"><strong>Time-Bound:</strong> Total 150 menit diatur ketat. Gunakan alur scaffolding: <strong>Modeling → Guided Practice → Independent Practice</strong>.</div></div><div class="alur-row"><div class="alur-item" style="border-color:var(--accent3)"><div class="alur-time">0–20 mnt</div><div class="alur-name">🔥 Pembukaan</div><div class="alur-desc">Apersepsi & motivasi</div></div><div class="alur-arrow">→</div><div class="alur-item" style="border-color:var(--accent)"><div class="alur-time">20–50 mnt</div><div class="alur-name">📖 Modeling</div><div class="alur-desc">Dosen menjelaskan chunk 1</div></div><div class="alur-arrow">→</div><div class="alur-item" style="border-color:var(--accent)"><div class="alur-time">50–90 mnt</div><div class="alur-name">🤝 Guided</div><div class="alur-desc">Latihan terbimbing chunk 2</div></div><div class="alur-arrow">→</div><div class="alur-item" style="border-color:var(--accent2)"><div class="alur-time">90–130 mnt</div><div class="alur-name">💪 Mandiri</div><div class="alur-desc">Praktik chunk 3</div></div><div class="alur-arrow">→</div><div class="alur-item" style="border-color:var(--accent4)"><div class="alur-time">130–150 mnt</div><div class="alur-name">🔮 Refleksi</div><div class="alur-desc">Submit & closing</div></div></div><div class="field"><label>Kegiatan Pembukaan (0–20 menit)</label><textarea id="buka" placeholder="Salam, absensi, apersepsi, motivasi, penyampaian tujuan..." style="min-height:70px;">${data.buka||''}</textarea></div><div class="field"><label>Kegiatan Inti (20–130 menit) — Modeling → Guided → Mandiri</label><textarea id="inti" placeholder="Modeling: dosen menjelaskan...\nGuided: latihan bersama...\nMandiri: mahasiswa mengerjakan..." style="min-height:100px;">${data.inti||''}</textarea></div><div class="field"><label>Kegiatan Penutup (130–150 menit)</label><textarea id="tutup" placeholder="Refleksi, kesimpulan, tindak lanjut, tugas..." style="min-height:70px;">${data.tutup||''}</textarea></div></div>`,
+penilaian:()=>`<div class="card"><div class="card-header"><div class="card-title"><span>05</span> Penilaian</div><div class="card-badge">Autentik · Berbasis KKO</div></div><div class="scaffold"><div class="scaffold-icon">✅</div><div class="scaffold-text"><strong>Scaffolding:</strong> Pastikan penilaian sesuai dengan KKO yang dipilih di tujuan. Penilaian harus bisa mengukur ketercapaian CPMK.</div></div><div class="field-row"><div><label>Jenis Penilaian</label><select id="jenisPenilaian"><option>Penilaian Proses + Produk</option><option>Tes Tertulis</option><option>Observasi</option><option>Portofolio</option><option>Self Assessment</option></select></div><div><label>Teknik Penilaian</label><select id="teknik"><option>Rubrik</option><option>Checklist</option><option>Skala Penilaian</option><option>Kuis/Soal</option></select></div></div><div class="field"><label>Instrumen Penilaian</label><textarea id="instrumen" placeholder="Deskripsikan instrumen penilaian yang digunakan..." style="min-height:80px;">${data.instrumen||''}</textarea></div><label style="margin-bottom:10px;display:block;">Checklist Kelengkapan CPL & CPMK</label><div class="checklist">${checkItems.map((item,i)=>`<div class="check-item ${data['check'+i]?'checked':''}" onclick="toggleCheck(this,${i})"><div class="check-box">${data['check'+i]?'✓':''}</div><div class="check-label">${item}</div></div>`).join('')}</div></div>`,
+preview:()=>{const fields=[['Sekolah/Instansi',data.sekolah],['Mata Kuliah',data.mapel],['Kelas/Semester',data.kelas],['Alokasi Waktu',data.waktu],['Pertemuan ke-',data.pertemuan],['Dosen',data.dosen],['Materi Pokok',data.materiPokok],['CPMK',data.cpmk],['CPL',data.cpl],['KKO Terpilih',data.kko],['Tujuan Pembelajaran',data.tujuan],['Chunk 1 — Materi Inti',data.materi1],['Chunk 2 — Elaborasi',data.materi2],['Chunk 3 — Praktik',data.materi3],['Sumber Belajar',data.sumber],['Media',data.media],['Metode',data.metode],['Kegiatan Pembukaan',data.buka],['Kegiatan Inti',data.inti],['Kegiatan Penutup',data.tutup],['Jenis Penilaian',data.jenisPenilaian],['Teknik',data.teknik],['Instrumen',data.instrumen]];return`<div class="card"><div class="card-header"><div class="card-title"><span>06</span> Preview RPP</div><div class="card-badge">Learning Flow Optimization</div></div><div class="scaffold"><div class="scaffold-icon">👁</div><div class="scaffold-text"><strong>Review:</strong> Pastikan semua komponen sudah terisi. Kamu bisa kembali ke langkah sebelumnya untuk melengkapi.</div></div>${fields.map(([l,v])=>`<div class="preview-block"><div class="preview-label">${l}</div><div class="preview-val ${!v?'empty':''}">${v||'— Belum diisi —'}</div></div>`).join('')}<div class="btn-row"><button class="btn btn-export" onclick="exportRPP()">⬇ Export RPP (.txt)</button></div></div>`;}
+};
+function selectKKO(el,word){document.querySelectorAll('.kko-tag').forEach(t=>t.classList.remove('selected'));el.classList.add('selected');data.kko=word;}
+function toggleCheck(el,i){el.classList.toggle('checked');data['check'+i]=el.classList.contains('checked');el.querySelector('.check-box').textContent=data['check'+i]?'✓':'';}
+function saveCurrentStep(){const ids={0:['sekolah','mapel','kelas','waktu','pertemuan','dosen','tahun','materiPokok'],1:['cpmk','cpl','tujuan'],2:['materi1','materi2','materi3','sumber','media','metode'],3:['buka','inti','tutup'],4:['jenisPenilaian','teknik','instrumen']};if(ids[currentStep])ids[currentStep].forEach(id=>{const el=document.getElementById(id);if(el)data[id]=el.value;});}
+function goTo(i){saveCurrentStep();currentStep=i;render();}
+function next(){saveCurrentStep();if(currentStep<STEPS.length-1){currentStep++;render();}}
+function prev(){saveCurrentStep();if(currentStep>0){currentStep--;render();}}
+function render(){renderProgress();const sc=document.getElementById('stepContents');const html=stepsHTML[STEPS[currentStep].id]();sc.innerHTML=`<div class="steps-content active">${html}<div class="btn-row">${currentStep>0?'<button class="btn btn-ghost" onclick="prev()">← Sebelumnya</button>':''}${currentStep<STEPS.length-1?'<button class="btn btn-primary" onclick="next()">Selanjutnya →</button>':''}</div></div>`;window.scrollTo({top:0,behavior:'smooth'});}
+function exportRPP(){const lines=['=== RENCANA PELAKSANAAN PEMBELAJARAN (RPP) ===','Learning Flow Optimization — Microlearning & Scaffolding','='.repeat(50),`Sekolah/Instansi   : ${data.sekolah||'-'}`,`Mata Kuliah        : ${data.mapel||'-'}`,`Kelas/Semester     : ${data.kelas||'-'}`,`Alokasi Waktu      : ${data.waktu||'-'}`,`Pertemuan ke-      : ${data.pertemuan||'-'}`,`Dosen              : ${data.dosen||'-'}`,`Materi Pokok       : ${data.materiPokok||'-'}`,'','--- TUJUAN PEMBELAJARAN ---',`CPMK  : ${data.cpmk||'-'}`,`CPL   : ${data.cpl||'-'}`,`KKO   : ${data.kko||'-'}`,`Tujuan: ${data.tujuan||'-'}`,'','--- MATERI PEMBELAJARAN (MICROLEARNING CHUNKS) ---',`Chunk 1 (Fondasi)  : ${data.materi1||'-'}`,`Chunk 2 (Elaborasi): ${data.materi2||'-'}`,`Chunk 3 (Praktik)  : ${data.materi3||'-'}`,`Sumber Belajar     : ${data.sumber||'-'}`,`Media              : ${data.media||'-'}`,`Metode             : ${data.metode||'-'}`,'','--- ALUR PEMBELAJARAN (TIME-BOUND 150 MENIT) ---',`Pembukaan (0-20 mnt)  : ${data.buka||'-'}`,`Inti (20-130 mnt)     : ${data.inti||'-'}`,`Penutup (130-150 mnt) : ${data.tutup||'-'}`,'','--- PENILAIAN ---',`Jenis    : ${data.jenisPenilaian||'-'}`,`Teknik   : ${data.teknik||'-'}`,`Instrumen: ${data.instrumen||'-'}`,'','='.repeat(50),'Dibuat dengan MicroPlan — Learning Flow Optimization'];const blob=new Blob([lines.join('\n')],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`RPP_${(data.mapel||'Perpem').replace(/\s/g,'_')}_Pertemuan${data.pertemuan||'1'}.txt`;a.click();showToast('✅ RPP berhasil di-export!');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+render();
+</script>
+</body>
+</html>
